@@ -5,6 +5,14 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Build configuration"
+        type: choice
+        default: Debug
+        options:
+          - Debug
+          - Release
 
 jobs:
   build:
@@ -27,11 +35,11 @@ jobs:
           java -version 2>&1 | head -3
 
       - name: Build
-        run: dotnet build Sheas-Cealer-Droid.csproj -f net9.0-android -c Debug -p:AndroidKeyStore=false
+        run: dotnet build Sheas-Cealer-Droid.csproj -f net9.0-android -c ${{ inputs.configuration || 'Debug' }} -p:AndroidKeyStore=false
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: bin/Debug/net9.0-android/spacetime.sheas.cealer.apk
+          path: bin/${{ inputs.configuration || 'Debug' }}/net9.0-android/spacetime.sheas.cealer.apk
           if-no-files-found: warn
