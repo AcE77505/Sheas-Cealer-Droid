@@ -116,9 +116,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="Ona-Core\Ona-Core.csproj" />
-		<Compile Remove="Ona-Core\**" />
-		<None Remove="Ona-Core\**" />
+		<Reference Include="Ona-Core">
+			<HintPath>libs\Ona-Core.dll</HintPath>
+		</Reference>
 	</ItemGroup>
 
 	<ItemGroup>
