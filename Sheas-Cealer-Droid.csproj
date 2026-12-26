@@ -116,9 +116,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Reference Include="Ona-Core">
-			<HintPath>..\Ona-Core\bin\Release\net8.0\Ona-Core.dll</HintPath>
-		</Reference>
+		<ProjectReference Include="Ona-Core\Ona-Core.csproj" />
+		<Compile Remove="Ona-Core\**" />
+		<None Remove="Ona-Core\**" />
 	</ItemGroup>
 
 	<ItemGroup>
