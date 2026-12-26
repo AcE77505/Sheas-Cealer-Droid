@@ -49,6 +49,8 @@
 
 	<PropertyGroup Condition="'$(Configuration)'=='Release'">
 		<AndroidLinkTool>r8</AndroidLinkTool>
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<AndroidPackageFormats>apk</AndroidPackageFormats>
 	</PropertyGroup>
 
 	<ItemGroup>
