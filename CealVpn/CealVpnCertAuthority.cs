@@ -5,15 +5,11 @@ using System.IO;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Sheas_Cealer_Droid.CealVpn;
 
 internal static class CealVpnCertAuthority
 {
-    private const string CaInstallLogPath = "/data/local/tmp/cealer_ca_install.log";
-
     private static readonly object SyncRoot = new();
     private static readonly Dictionary<string, X509Certificate2> LeafCertificateCache = new(StringComparer.OrdinalIgnoreCase);
 
@@ -106,8 +102,6 @@ internal static class CealVpnCertAuthority
         }
     }
 
-    internal static byte[] GetCaDerBytes() => GetOrCreateCa().Export(X509ContentType.Cert);
-
     internal static string GetSubjectHashOld(X509Certificate2 certificate)
     {
         byte[] hash = MD5.HashData(certificate.SubjectName.RawData);
@@ -116,90 +110,14 @@ internal static class CealVpnCertAuthority
         return value.ToString("x8");
     }
 
-    internal static async Task<(bool success, string detail)> InstallCaToSystemStoreAsync()
+    internal static byte[] GetCaPemBytes() =>
+        System.Text.Encoding.ASCII.GetBytes(GetOrCreateCa().ExportCertificatePem());
+
+    internal static string GetCaExportFileName()
     {
-        X509Certificate2 caCertificate = GetOrCreateCa();
-        string subjectHash = GetSubjectHashOld(caCertificate);
-        string derPath = Path.Combine(MainConst.AppDataPath, CealVpnConst.CaDerFileName);
+        string subjectHash = GetSubjectHashOld(GetOrCreateCa());
 
-        await File.WriteAllBytesAsync(derPath, GetCaDerBytes()).ConfigureAwait(false);
-
-        string targetPath = $"{CealVpnConst.CaInstallPath}/{subjectHash}.0";
-        string script =
-            $"exec >{CaInstallLogPath} 2>&1; " +
-            "id; " +
-            $"mkdir -p {CealVpnConst.CaInstallPath}; " +
-            "mount -o rw,remount /system 2>/dev/null; " +
-            "mount -o rw,remount / 2>/dev/null; " +
-            $"cp '{derPath}' '{targetPath}' || exit 11; " +
-            $"chmod 644 '{targetPath}' || exit 12; " +
-            $"chown root:root '{targetPath}' 2>/dev/null; " +
-            $"(chcon u:object_r:system_security_cacerts_file:s0 '{targetPath}' 2>/dev/null || restorecon '{targetPath}' 2>/dev/null || true); " +
-            "echo CEALER_CA_INSTALL_OK";
-
-        (int exitCode, string log) = await RunSuAsync(script).ConfigureAwait(false);
-
-        if (exitCode == 0 && log.Contains("CEALER_CA_INSTALL_OK", StringComparison.Ordinal))
-            return (true, targetPath);
-
-        string detail = log.Trim();
-
-        if (detail.Length == 0)
-            detail = $"su exited with code {exitCode}";
-
-        if (detail.Length > 400)
-            detail = detail[..400];
-
-        return (false, detail);
-    }
-
-    private static async Task<(int exitCode, string log)> RunSuAsync(string script)
-    {
-        try { if (File.Exists(CaInstallLogPath)) File.Delete(CaInstallLogPath); }
-        catch { }
-
-        Java.Lang.Process? process;
-
-        try
-        {
-            process = Java.Lang.Runtime.GetRuntime()!.Exec(["su", "-c", script]);
-        }
-        catch (Exception exception)
-        {
-            return (-1, exception.Message);
-        }
-
-        if (process == null)
-            return (-1, "Failed to start su.");
-
-        Task waitTask = Task.Run(() =>
-        {
-            try { process.WaitFor(); }
-            catch { }
-        });
-
-        if (await Task.WhenAny(waitTask, Task.Delay(20000)).ConfigureAwait(false) != waitTask)
-        {
-            try { process.Destroy(); }
-            catch { }
-
-            return (-2, "su timed out.");
-        }
-
-        int exitCode;
-
-        try { exitCode = process.ExitValue(); }
-        catch { exitCode = -1; }
-
-        string log = string.Empty;
-
-        try { if (File.Exists(CaInstallLogPath)) log = File.ReadAllText(CaInstallLogPath); }
-        catch { }
-
-        try { process.Dispose(); }
-        catch { }
-
-        return (exitCode, log);
+        return $"{subjectHash}.0";
     }
 
     private static void TryRestrictFilePermission(string path)

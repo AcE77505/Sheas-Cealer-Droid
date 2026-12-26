@@ -27,6 +27,4 @@ internal static class CealVpnConst
 
     internal const string CaCertFileName = "CealVpnCa.crt";
     internal const string CaKeyFileName = "CealVpnCa.key";
-    internal const string CaDerFileName = "CealVpnCa.der";
-    internal const string CaInstallPath = "/system/etc/security/cacerts";
 }

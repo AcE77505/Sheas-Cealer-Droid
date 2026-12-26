@@ -228,21 +228,21 @@
     <value>规则源</value>
   </data>
   <data name="VpnCaSettingsItemTitle" xml:space="preserve">
-    <value>安装 VPN CA</value>
+    <value>导出 VPN CA</value>
   </data>
   <data name="VpnCaSettingsItemContent" xml:space="preserve">
-    <value>将自动生成的 CA 安装到系统信任库 (需要 root)。浏览器路径已忽略证书错误，CA 只影响访问命中域名的其他 App。</value>
+    <value>将自动生成的 CA 导出为 .0 文件，供你自行安装 (无需 root)。浏览器路径已忽略证书错误，CA 只影响访问命中域名的其他 App。</value>
   </data>
-  <data name="VpnCaInstallButtonTooltip" xml:space="preserve">
-    <value>点击将 CA 安装到系统信任库</value>
+  <data name="VpnCaExportButtonTooltip" xml:space="preserve">
+    <value>点击导出 CA 文件</value>
   </data>
-  <data name="_VpnCaInstalledToastMsg" xml:space="preserve">
-    <value>CA 已安装到 {0}，重启目标应用后生效</value>
+  <data name="_VpnCaExportedToastMsg" xml:space="preserve">
+    <value>CA 已导出为 {0}，需要时可自行安装</value>
   </data>
-  <data name="_VpnCaInstallNoRootToastMsg" xml:space="preserve">
-    <value>安装 CA 需要 root 权限，当前不可用</value>
+  <data name="_VpnCaExportCanceledToastMsg" xml:space="preserve">
+    <value>已取消导出 CA</value>
   </data>
-  <data name="_VpnCaInstallFailedToastMsg" xml:space="preserve">
-    <value>CA 安装失败: {0}</value>
+  <data name="_VpnCaExportFailedToastMsg" xml:space="preserve">
+    <value>CA 导出失败: {0}</value>
   </data>
 </root>

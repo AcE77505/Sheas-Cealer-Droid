@@ -171,7 +171,7 @@
                                          Content="{x:Static consts:SettingsMultilangConst.VpnCaSettingsItemContent}">
                         <models:SettingsItem.View>
                             <ImageButton Source="goto_icon.png"
-                                         ToolTipProperties.Text="{x:Static consts:SettingsMultilangConst.VpnCaInstallButtonTooltip}"
+                                         ToolTipProperties.Text="{x:Static consts:SettingsMultilangConst.VpnCaExportButtonTooltip}"
                                          SemanticProperties.Description="{x:Static consts:SettingsMultilangConst.VpnCaSettingsItemTitle}"
                                          Style="{x:StaticResource SmallImageButton}"
                                          HorizontalOptions="End" WidthRequest="28" HeightRequest="28" CornerRadius="8"

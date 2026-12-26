@@ -7,6 +7,7 @@ using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Platform;
 using Sheas_Cealer_Droid.CealVpn;
+using Sheas_Cealer_Droid.Pages;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Sheas_Cealer_Droid.Plats.Android;
@@ -32,6 +33,8 @@ public class MainActivity : MauiAppCompatActivity
 
         if (requestCode == CealVpnController.PrepareRequestCode)
             CealVpnController.HandlePrepareResult(resultCode);
+        else if (requestCode == SettingsPage.VpnCaExportRequestCode)
+            SettingsPage.HandleVpnCaExportResult(resultCode, data);
     }
 
     protected override void OnDestroy()

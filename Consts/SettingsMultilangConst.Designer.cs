@@ -394,7 +394,7 @@ namespace Sheas_Cealer_Droid.Consts {
         }
 
         /// <summary>
-        ///   查找类似 Install VPN CA 的本地化字符串。
+        ///   查找类似 Export VPN CA 的本地化字符串。
         /// </summary>
         internal static string VpnCaSettingsItemTitle {
             get {
@@ -403,7 +403,7 @@ namespace Sheas_Cealer_Droid.Consts {
         }
 
         /// <summary>
-        ///   查找类似 Install the generated CA into the system trust store (root required). The browser path already ignores certificate errors; the CA only affects other apps that visit matched domains. 的本地化字符串。
+        ///   查找类似 Export the generated CA as a .0 file for manual installation (root not required). The browser path already ignores certificate errors; the CA only affects other apps that visit matched domains. 的本地化字符串。
         /// </summary>
         internal static string VpnCaSettingsItemContent {
             get {
@@ -412,38 +412,38 @@ namespace Sheas_Cealer_Droid.Consts {
         }
 
         /// <summary>
-        ///   查找类似 Tap to install the CA into the system trust store 的本地化字符串。
+        ///   查找类似 Tap to export the CA file 的本地化字符串。
         /// </summary>
-        internal static string VpnCaInstallButtonTooltip {
+        internal static string VpnCaExportButtonTooltip {
             get {
-                return ResourceManager.GetString("VpnCaInstallButtonTooltip", resourceCulture);
+                return ResourceManager.GetString("VpnCaExportButtonTooltip", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   查找类似 CA installed to {0}. Restart the target apps to take effect 的本地化字符串。
+        ///   查找类似 CA exported as {0}. Install it manually if needed 的本地化字符串。
         /// </summary>
-        internal static string _VpnCaInstalledToastMsg {
+        internal static string _VpnCaExportedToastMsg {
             get {
-                return ResourceManager.GetString("_VpnCaInstalledToastMsg", resourceCulture);
+                return ResourceManager.GetString("_VpnCaExportedToastMsg", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   查找类似 Root is required to install the CA, and root is unavailable 的本地化字符串。
+        ///   查找类似 CA export canceled 的本地化字符串。
         /// </summary>
-        internal static string _VpnCaInstallNoRootToastMsg {
+        internal static string _VpnCaExportCanceledToastMsg {
             get {
-                return ResourceManager.GetString("_VpnCaInstallNoRootToastMsg", resourceCulture);
+                return ResourceManager.GetString("_VpnCaExportCanceledToastMsg", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   查找类似 CA install failed: {0} 的本地化字符串。
+        ///   查找类似 CA export failed: {0} 的本地化字符串。
         /// </summary>
-        internal static string _VpnCaInstallFailedToastMsg {
+        internal static string _VpnCaExportFailedToastMsg {
             get {
-                return ResourceManager.GetString("_VpnCaInstallFailedToastMsg", resourceCulture);
+                return ResourceManager.GetString("_VpnCaExportFailedToastMsg", resourceCulture);
             }
         }
     }
