@@ -264,4 +264,7 @@
   <data name="_VpnAbiUnsupportedToastMsg" xml:space="preserve">
     <value>此设备架构不支持 VPN</value>
   </data>
+  <data name="_VpnStartFailedToastMsg" xml:space="preserve">
+    <value>VPN 启动失败: {0}</value>
+  </data>
 </root>

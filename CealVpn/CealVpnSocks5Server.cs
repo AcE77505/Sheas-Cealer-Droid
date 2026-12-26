@@ -27,6 +27,8 @@ internal sealed class CealVpnSocks5Server
         listener = new TcpListener(IPAddress.Loopback, port);
         listener.Start();
 
+        CealVpnLog.Write($"Socks5 listening on 127.0.0.1:{port}");
+
         _ = Task.Run(AcceptLoopAsync);
     }
 
@@ -98,6 +100,8 @@ internal sealed class CealVpnSocks5Server
             }
 
             CealVpnRule? vpnRule = port == 443 ? ruleMatcher.Match(host) : null;
+
+            CealVpnLog.Write($"CONNECT {host}:{port} -> {(vpnRule == null ? "direct" : "mitm sni=" + vpnRule.Sni)}");
 
             if (vpnRule != null)
                 await HandleMitmAsync(clientStream, host, vpnRule).ConfigureAwait(false);
@@ -186,8 +190,10 @@ internal sealed class CealVpnSocks5Server
 
             await Task.WhenAll(serverHandshake, clientHandshake).ConfigureAwait(false);
         }
-        catch
+        catch (Exception exception)
         {
+            CealVpnLog.Write($"MITM handshake failed for {host}: {exception.Message}");
+
             return;
         }
 

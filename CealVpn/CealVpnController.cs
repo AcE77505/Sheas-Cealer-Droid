@@ -37,60 +37,98 @@ internal static class CealVpnController
         }
     }
 
+    internal static void ReportError(string detail)
+    {
+        CealVpnLog.Write("ERROR: " + detail);
+
+        MainPres.SetVpnState(CealVpnUiState.Error);
+
+        try { _ = Toast.Make(string.Format(MainConst._VpnStartFailedToastMsg, detail), ToastDuration.Long).Show(); }
+        catch { }
+    }
+
     internal static async Task ToggleAsync()
     {
-        if (CealVpnService.IsRunning)
+        try
         {
-            StopVpnService();
-
-            return;
-        }
-
-        if (!IsSupportedAbi)
-        {
-            MainPres.SetVpnState(CealVpnUiState.Unavailable);
-
-            await Toast.Make(MainConst._VpnAbiUnsupportedToastMsg, ToastDuration.Long).Show();
-
-            return;
-        }
-
-        Intent? prepareIntent;
-
-        try { prepareIntent = Android.Net.VpnService.Prepare(Android.App.Application.Context); }
-        catch { prepareIntent = null; }
-
-        if (prepareIntent != null)
-        {
-            Activity? activity = Platform.CurrentActivity;
-
-            if (activity == null)
+            if (CealVpnService.IsRunning)
             {
-                MainPres.SetVpnState(CealVpnUiState.Error);
+                CealVpnLog.Write("Toggle: stopping VPN");
+                StopVpnService();
 
                 return;
             }
 
-            MainPres.SetVpnState(CealVpnUiState.NoPermission);
+            if (!IsSupportedAbi)
+            {
+                CealVpnLog.Write("Toggle: unsupported ABI " + string.Join(',', Android.OS.Build.SupportedAbis ?? []));
 
-            activity.StartActivityForResult(prepareIntent, PrepareRequestCode);
+                MainPres.SetVpnState(CealVpnUiState.Unavailable);
 
-            return;
+                await Toast.Make(MainConst._VpnAbiUnsupportedToastMsg, ToastDuration.Long).Show();
+
+                return;
+            }
+
+            Intent? prepareIntent;
+
+            try { prepareIntent = Android.Net.VpnService.Prepare(Android.App.Application.Context); }
+            catch (Exception exception)
+            {
+                ReportError("Prepare: " + exception.Message);
+
+                return;
+            }
+
+            CealVpnLog.Write("Toggle: Prepare returned " + (prepareIntent == null ? "null (already authorized)" : "intent"));
+
+            if (prepareIntent != null)
+            {
+                Activity? activity = Platform.CurrentActivity ?? MainActivity.Current;
+
+                if (activity == null)
+                {
+                    try { activity = await ActivityStateManager.Default.WaitForActivityAsync(); }
+                    catch { }
+                }
+
+                if (activity == null)
+                {
+                    ReportError("No current activity");
+
+                    return;
+                }
+
+                MainPres.SetVpnState(CealVpnUiState.NoPermission);
+
+                activity.StartActivityForResult(prepareIntent, PrepareRequestCode);
+
+                return;
+            }
+
+            StartVpnService();
         }
-
-        StartVpnService();
+        catch (Exception exception)
+        {
+            ReportError("Toggle: " + exception.Message);
+        }
     }
 
     internal static async void HandlePrepareResult(Result resultCode)
     {
-        if (resultCode == Result.Ok)
-            StartVpnService();
-        else
-        {
-            MainPres.SetVpnState(CealVpnUiState.NoPermission);
+        CealVpnLog.Write("Prepare result: " + resultCode);
 
-            await Toast.Make(MainConst._VpnPermissionDeniedToastMsg, ToastDuration.Long).Show();
+        if (resultCode == Result.Ok)
+        {
+            StartVpnService();
+
+            return;
         }
+
+        MainPres.SetVpnState(CealVpnUiState.NoPermission);
+
+        try { await Toast.Make(MainConst._VpnPermissionDeniedToastMsg, ToastDuration.Long).Show(); }
+        catch { }
     }
 
     internal static void StartVpnService()
@@ -107,10 +145,12 @@ internal static class CealVpnController
                 context.StartForegroundService(intent);
             else
                 context.StartService(intent);
+
+            CealVpnLog.Write("StartForegroundService sent");
         }
-        catch
+        catch (Exception exception)
         {
-            MainPres.SetVpnState(CealVpnUiState.Error);
+            ReportError("StartService: " + exception.Message);
         }
     }
 

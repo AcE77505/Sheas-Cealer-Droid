@@ -21,13 +21,12 @@ internal static class CealVpnTProxyBridge
 
         try
         {
-            Java.Lang.Class.ForName("hev.htproxy.TProxyService");
-
             IntPtr cls = JNIEnv.FindClass(ClassName);
 
             if (cls == IntPtr.Zero)
             {
                 JNIEnv.ExceptionClear();
+                CealVpnLog.Write("TProxyBridge: FindClass failed");
 
                 return false;
             }
@@ -39,6 +38,17 @@ internal static class CealVpnTProxyBridge
             if (startId == IntPtr.Zero || stopId == IntPtr.Zero || isRunningId == IntPtr.Zero)
             {
                 JNIEnv.ExceptionClear();
+                CealVpnLog.Write("TProxyBridge: GetStaticMethodID failed");
+
+                return false;
+            }
+
+            JNIEnv.CallStaticBooleanMethod(cls, isRunningId);
+
+            if (JNIEnv.ExceptionOccurred() != IntPtr.Zero)
+            {
+                JNIEnv.ExceptionClear();
+                CealVpnLog.Write("TProxyBridge: class init failed (loadLibrary / RegisterNatives)");
 
                 return false;
             }
@@ -50,8 +60,10 @@ internal static class CealVpnTProxyBridge
 
             return true;
         }
-        catch
+        catch (Exception exception)
         {
+            CealVpnLog.Write("TProxyBridge: " + exception);
+
             return false;
         }
     }
@@ -72,14 +84,17 @@ internal static class CealVpnTProxyBridge
             if (JNIEnv.ExceptionOccurred() != IntPtr.Zero)
             {
                 JNIEnv.ExceptionClear();
+                CealVpnLog.Write("TProxyBridge: TProxyStartService threw");
 
                 return false;
             }
 
             return result;
         }
-        catch
+        catch (Exception exception)
         {
+            CealVpnLog.Write("TProxyBridge: StartService " + exception);
+
             return false;
         }
         finally

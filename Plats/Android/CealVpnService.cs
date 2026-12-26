@@ -54,31 +54,36 @@ public class CealVpnService : global::Android.Net.VpnService
         if (IsRunning)
             return StartCommandResult.Sticky;
 
+        CealVpnLog.Write("Service OnStartCommand: " + intent?.Action);
+
         try
         {
             StartForeground(NotificationId, BuildNotification());
 
             if (!EstablishTunnel())
             {
+                CealVpnLog.Write("EstablishTunnel returned false");
                 StopVpn();
                 StopForeground(StopForegroundFlags.Remove);
                 StopSelf();
 
-                MainPres.SetVpnState(CealVpnUiState.Error);
+                CealVpnController.ReportError("tunnel setup failed");
 
                 return StartCommandResult.NotSticky;
             }
 
             IsRunning = true;
+            CealVpnLog.Write("Tunnel started");
             MainPres.SetVpnState(CealVpnUiState.Running);
         }
-        catch
+        catch (Exception exception)
         {
+            CealVpnLog.Write("OnStartCommand exception: " + exception);
             StopVpn();
             StopForeground(StopForegroundFlags.Remove);
             StopSelf();
 
-            MainPres.SetVpnState(CealVpnUiState.Error);
+            CealVpnController.ReportError(exception.Message);
 
             return StartCommandResult.NotSticky;
         }
@@ -89,7 +94,11 @@ public class CealVpnService : global::Android.Net.VpnService
     private bool EstablishTunnel()
     {
         if (!CealVpnTProxyBridge.TryLoad())
+        {
+            CealVpnLog.Write("EstablishTunnel: TProxyBridge.TryLoad failed (native lib or hev/htproxy/TProxyService missing)");
+
             return false;
+        }
 
         CealVpnRuleMatcher ruleMatcher = CealVpnRuleMatcher.Load();
         CealVpnSocks5Server server = new(ruleMatcher);
@@ -117,8 +126,10 @@ public class CealVpnService : global::Android.Net.VpnService
                 catch { }
             }
         }
-        catch
+        catch (Exception exception)
         {
+            CealVpnLog.Write("EstablishTunnel: builder.Establish failed: " + exception);
+
             try { fileDescriptor?.Close(); }
             catch { }
 
@@ -126,7 +137,11 @@ public class CealVpnService : global::Android.Net.VpnService
         }
 
         if (fileDescriptor == null)
+        {
+            CealVpnLog.Write("EstablishTunnel: builder.Establish returned null");
+
             return false;
+        }
 
         int socks5Port = GetAvailablePort();
         string configPath = Path.Combine(CacheDir!.AbsolutePath, CealVpnConst.ConfigFileName);
@@ -135,8 +150,11 @@ public class CealVpnService : global::Android.Net.VpnService
 
         server.Start(socks5Port);
 
+        CealVpnLog.Write($"EstablishTunnel: tun fd ready, socks5 port {socks5Port}");
+
         if (!CealVpnTProxyBridge.StartService(configPath, fileDescriptor.DetachFd()))
         {
+            CealVpnLog.Write("EstablishTunnel: TProxyStartService failed");
             server.Stop();
 
             try { fileDescriptor.Close(); }

@@ -264,4 +264,7 @@ Example: [["*example.com"],"","23.215.0.136"]
   <data name="_VpnAbiUnsupportedToastMsg" xml:space="preserve">
     <value>VPN is not supported on this device ABI</value>
   </data>
+  <data name="_VpnStartFailedToastMsg" xml:space="preserve">
+    <value>VPN failed to start: {0}</value>
+  </data>
 </root>
