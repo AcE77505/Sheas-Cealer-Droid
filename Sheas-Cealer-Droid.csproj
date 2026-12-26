@@ -117,6 +117,8 @@
 
 	<ItemGroup>
 		<ProjectReference Include="Ona-Core\Ona-Core.csproj" />
+		<Compile Remove="Ona-Core\**" />
+		<None Remove="Ona-Core\**" />
 	</ItemGroup>
 
 	<ItemGroup>
