@@ -387,5 +387,113 @@ namespace Sheas_Cealer_Droid.Consts {
                 return ResourceManager.GetString("UpdateSoftwareToolbarItemTooltip", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 VPN 的本地化字符串。
+        /// </summary>
+        internal static string VpnImageButtonDescription {
+            get {
+                return ResourceManager.GetString("VpnImageButtonDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Tap to start VPN 的本地化字符串。
+        /// </summary>
+        internal static string VpnImageButtonStoppedTooltip {
+            get {
+                return ResourceManager.GetString("VpnImageButtonStoppedTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Tap to stop VPN 的本地化字符串。
+        /// </summary>
+        internal static string VpnImageButtonRunningTooltip {
+            get {
+                return ResourceManager.GetString("VpnImageButtonRunningTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 VPN is starting 的本地化字符串。
+        /// </summary>
+        internal static string VpnImageButtonStartingTooltip {
+            get {
+                return ResourceManager.GetString("VpnImageButtonStartingTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Tap to authorize VPN 的本地化字符串。
+        /// </summary>
+        internal static string VpnImageButtonNoPermissionTooltip {
+            get {
+                return ResourceManager.GetString("VpnImageButtonNoPermissionTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 VPN is unavailable on this device 的本地化字符串。
+        /// </summary>
+        internal static string VpnImageButtonUnavailableTooltip {
+            get {
+                return ResourceManager.GetString("VpnImageButtonUnavailableTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 VPN failed to start. Tap to retry 的本地化字符串。
+        /// </summary>
+        internal static string VpnImageButtonErrorTooltip {
+            get {
+                return ResourceManager.GetString("VpnImageButtonErrorTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Cealer VPN 的本地化字符串。
+        /// </summary>
+        internal static string VpnNotificationChannelName {
+            get {
+                return ResourceManager.GetString("VpnNotificationChannelName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Cealer VPN is running 的本地化字符串。
+        /// </summary>
+        internal static string VpnNotificationTitle {
+            get {
+                return ResourceManager.GetString("VpnNotificationTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Tap to open Cealer 的本地化字符串。
+        /// </summary>
+        internal static string VpnNotificationContent {
+            get {
+                return ResourceManager.GetString("VpnNotificationContent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 VPN authorization denied 的本地化字符串。
+        /// </summary>
+        internal static string _VpnPermissionDeniedToastMsg {
+            get {
+                return ResourceManager.GetString("_VpnPermissionDeniedToastMsg", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 VPN is not supported on this device ABI 的本地化字符串。
+        /// </summary>
+        internal static string _VpnAbiUnsupportedToastMsg {
+            get {
+                return ResourceManager.GetString("_VpnAbiUnsupportedToastMsg", resourceCulture);
+            }
+        }
     }
 }

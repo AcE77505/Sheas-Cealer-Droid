@@ -392,5 +392,59 @@ namespace Sheas_Cealer_Droid.Consts {
                 return ResourceManager.GetString("UpstreamUrlSettingsItemTitle", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Install VPN CA 的本地化字符串。
+        /// </summary>
+        internal static string VpnCaSettingsItemTitle {
+            get {
+                return ResourceManager.GetString("VpnCaSettingsItemTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Install the generated CA into the system trust store (root required). The browser path already ignores certificate errors; the CA only affects other apps that visit matched domains. 的本地化字符串。
+        /// </summary>
+        internal static string VpnCaSettingsItemContent {
+            get {
+                return ResourceManager.GetString("VpnCaSettingsItemContent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Tap to install the CA into the system trust store 的本地化字符串。
+        /// </summary>
+        internal static string VpnCaInstallButtonTooltip {
+            get {
+                return ResourceManager.GetString("VpnCaInstallButtonTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 CA installed to {0}. Restart the target apps to take effect 的本地化字符串。
+        /// </summary>
+        internal static string _VpnCaInstalledToastMsg {
+            get {
+                return ResourceManager.GetString("_VpnCaInstalledToastMsg", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Root is required to install the CA, and root is unavailable 的本地化字符串。
+        /// </summary>
+        internal static string _VpnCaInstallNoRootToastMsg {
+            get {
+                return ResourceManager.GetString("_VpnCaInstallNoRootToastMsg", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 CA install failed: {0} 的本地化字符串。
+        /// </summary>
+        internal static string _VpnCaInstallFailedToastMsg {
+            get {
+                return ResourceManager.GetString("_VpnCaInstallFailedToastMsg", resourceCulture);
+            }
+        }
     }
 }

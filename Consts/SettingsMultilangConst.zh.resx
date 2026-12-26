@@ -1,4 +1,4 @@
-<root>
+﻿<root>
   <!-- 
     Microsoft ResX Schema 
     
@@ -226,5 +226,23 @@
   </data>
   <data name="UpstreamUrlSettingsItemTitle" xml:space="preserve">
     <value>规则源</value>
+  </data>
+  <data name="VpnCaSettingsItemTitle" xml:space="preserve">
+    <value>安装 VPN CA</value>
+  </data>
+  <data name="VpnCaSettingsItemContent" xml:space="preserve">
+    <value>将自动生成的 CA 安装到系统信任库 (需要 root)。浏览器路径已忽略证书错误，CA 只影响访问命中域名的其他 App。</value>
+  </data>
+  <data name="VpnCaInstallButtonTooltip" xml:space="preserve">
+    <value>点击将 CA 安装到系统信任库</value>
+  </data>
+  <data name="_VpnCaInstalledToastMsg" xml:space="preserve">
+    <value>CA 已安装到 {0}，重启目标应用后生效</value>
+  </data>
+  <data name="_VpnCaInstallNoRootToastMsg" xml:space="preserve">
+    <value>安装 CA 需要 root 权限，当前不可用</value>
+  </data>
+  <data name="_VpnCaInstallFailedToastMsg" xml:space="preserve">
+    <value>CA 安装失败: {0}</value>
   </data>
 </root>

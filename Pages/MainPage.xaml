@@ -203,6 +203,18 @@
                     </ImageButton.Behaviors>
                 </ImageButton>
             </Grid>
+            <Grid AbsoluteLayout.LayoutBounds="0.9,1,56,56" AbsoluteLayout.LayoutFlags="PositionProportional" TranslationX="-68" TranslationY="-28">
+                <ImageButton Source="vpn_icon.png"
+                             ToolTipProperties.Text="{Binding VpnState, Converter={x:Static convs:MainConv.MainVpnImageButtonTooltipConv}}"
+                             SemanticProperties.Description="{x:Static consts:MainMultilangConst.VpnImageButtonDescription}"
+                             CornerRadius="28"
+                             BackgroundColor="{Binding VpnState, Converter={x:Static convs:MainConv.MainVpnImageButtonBackgroundColorConv}}"
+                             Clicked="VpnImageButton_Click">
+                    <ImageButton.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}" />
+                    </ImageButton.Behaviors>
+                </ImageButton>
+            </Grid>
         </AbsoluteLayout>
     </Grid>
 </ContentPage>

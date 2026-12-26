@@ -110,6 +110,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<AndroidJavaSource Update="Plats\Android\Java\hev\htproxy\TProxyService.java" Bind="false" />
+		<AndroidNativeLibrary Update="Plats\Android\jniLibs\arm64-v8a\libhev-socks5-tunnel.so">
+			<Abi>arm64-v8a</Abi>
+		</AndroidNativeLibrary>
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Maui" Version="12.2.0" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />

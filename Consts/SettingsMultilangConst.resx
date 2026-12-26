@@ -227,4 +227,22 @@
   <data name="UpstreamUrlSettingsItemTitle" xml:space="preserve">
     <value>Host Source</value>
   </data>
+  <data name="VpnCaSettingsItemTitle" xml:space="preserve">
+    <value>Install VPN CA</value>
+  </data>
+  <data name="VpnCaSettingsItemContent" xml:space="preserve">
+    <value>Install the generated CA into the system trust store (root required). The browser path already ignores certificate errors; the CA only affects other apps that visit matched domains.</value>
+  </data>
+  <data name="VpnCaInstallButtonTooltip" xml:space="preserve">
+    <value>Tap to install the CA into the system trust store</value>
+  </data>
+  <data name="_VpnCaInstalledToastMsg" xml:space="preserve">
+    <value>CA installed to {0}. Restart the target apps to take effect</value>
+  </data>
+  <data name="_VpnCaInstallNoRootToastMsg" xml:space="preserve">
+    <value>Root is required to install the CA, and root is unavailable</value>
+  </data>
+  <data name="_VpnCaInstallFailedToastMsg" xml:space="preserve">
+    <value>CA install failed: {0}</value>
+  </data>
 </root>

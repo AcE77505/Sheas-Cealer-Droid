@@ -1,6 +1,8 @@
 using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Core;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Controls;
+using Sheas_Cealer_Droid.CealVpn;
 using Sheas_Cealer_Droid.Consts;
 using Sheas_Cealer_Droid.Preses;
 using System;
@@ -40,5 +42,18 @@ public partial class SettingsPage : ContentPage
     {
         await Clipboard.Default.SetTextAsync(GlobalConst.AdbCommand);
         await Toast.Make(GlobalConst._CommandCopiedToastMsg).Show();
+    }
+
+    internal static ICommand VpnCaImageButton_ClickedCommand => new Command(async () => await VpnCaImageButton_Clicked(null!, null!));
+    private static async Task VpnCaImageButton_Clicked(object sender, EventArgs e)
+    {
+        (bool success, string detail) = await CealVpnCertAuthority.InstallCaToSystemStoreAsync();
+
+        if (success)
+            await Toast.Make(string.Format(SettingsMultilangConst._VpnCaInstalledToastMsg, detail), ToastDuration.Long).Show();
+        else if (detail.Contains("uid=0", StringComparison.Ordinal))
+            await Toast.Make(string.Format(SettingsMultilangConst._VpnCaInstallFailedToastMsg, detail), ToastDuration.Long).Show();
+        else
+            await Toast.Make(SettingsMultilangConst._VpnCaInstallNoRootToastMsg, ToastDuration.Long).Show();
     }
 }
