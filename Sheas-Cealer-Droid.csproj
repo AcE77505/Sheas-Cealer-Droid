@@ -42,6 +42,7 @@
 		<EnableLLVM>true</EnableLLVM>
 		<RunAOTCompilation>false</RunAOTCompilation>
 		<AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+		<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
 		<AndroidKeyStore>false</AndroidKeyStore>
 	</PropertyGroup>
 
