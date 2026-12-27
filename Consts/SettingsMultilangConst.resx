@@ -227,4 +227,22 @@
   <data name="UpstreamUrlSettingsItemTitle" xml:space="preserve">
     <value>Host Source</value>
   </data>
+  <data name="VpnCaSettingsItemTitle" xml:space="preserve">
+    <value>Export VPN CA</value>
+  </data>
+  <data name="VpnCaSettingsItemContent" xml:space="preserve">
+    <value>Export the generated CA as a .0 file for manual installation (root not required). The browser path already ignores certificate errors; the CA only affects other apps that visit matched domains.</value>
+  </data>
+  <data name="VpnCaExportButtonTooltip" xml:space="preserve">
+    <value>Tap to export the CA file</value>
+  </data>
+  <data name="_VpnCaExportedToastMsg" xml:space="preserve">
+    <value>CA exported as {0}. Install it manually if needed</value>
+  </data>
+  <data name="_VpnCaExportCanceledToastMsg" xml:space="preserve">
+    <value>CA export canceled</value>
+  </data>
+  <data name="_VpnCaExportFailedToastMsg" xml:space="preserve">
+    <value>CA export failed: {0}</value>
+  </data>
 </root>

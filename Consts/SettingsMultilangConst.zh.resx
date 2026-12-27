@@ -1,4 +1,4 @@
-<root>
+﻿<root>
   <!-- 
     Microsoft ResX Schema 
     
@@ -226,5 +226,23 @@
   </data>
   <data name="UpstreamUrlSettingsItemTitle" xml:space="preserve">
     <value>规则源</value>
+  </data>
+  <data name="VpnCaSettingsItemTitle" xml:space="preserve">
+    <value>导出 VPN CA</value>
+  </data>
+  <data name="VpnCaSettingsItemContent" xml:space="preserve">
+    <value>将自动生成的 CA 导出为 .0 文件，供你自行安装 (无需 root)。浏览器路径已忽略证书错误，CA 只影响访问命中域名的其他 App。</value>
+  </data>
+  <data name="VpnCaExportButtonTooltip" xml:space="preserve">
+    <value>点击导出 CA 文件</value>
+  </data>
+  <data name="_VpnCaExportedToastMsg" xml:space="preserve">
+    <value>CA 已导出为 {0}，需要时可自行安装</value>
+  </data>
+  <data name="_VpnCaExportCanceledToastMsg" xml:space="preserve">
+    <value>已取消导出 CA</value>
+  </data>
+  <data name="_VpnCaExportFailedToastMsg" xml:space="preserve">
+    <value>CA 导出失败: {0}</value>
   </data>
 </root>

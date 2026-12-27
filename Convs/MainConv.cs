@@ -10,4 +10,6 @@ internal static class MainConv
     internal static MainSearchDomainLabelTextConv MainSearchDomainLabelTextConv => new();
     internal static MainSearchHandlerSearchBoxVisibilityConv MainSearchHandlerSearchBoxVisibilityConv => new();
     internal static MainStatusProgressBarIsVisibleConv MainStatusProgressBarIsVisibleConv => new();
+    internal static MainVpnImageButtonBackgroundColorConv MainVpnImageButtonBackgroundColorConv => new();
+    internal static MainVpnImageButtonTooltipConv MainVpnImageButtonTooltipConv => new();
 }

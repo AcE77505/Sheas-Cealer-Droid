@@ -42,11 +42,15 @@
 		<EnableLLVM>true</EnableLLVM>
 		<RunAOTCompilation>false</RunAOTCompilation>
 		<AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+		<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+		<RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
 		<AndroidKeyStore>false</AndroidKeyStore>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)'=='Release'">
 		<AndroidLinkTool>r8</AndroidLinkTool>
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<AndroidPackageFormats>apk</AndroidPackageFormats>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -107,6 +111,14 @@
 		<None Remove=".gitignore" />
 		<None Remove="README.md" />
 		<None Remove="README_EN.md" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AndroidJavaSource Include="Plats\Android\Java\hev\htproxy\TProxyService.java" Bind="false" />
+		<AndroidNativeLibrary Include="Plats\Android\jniLibs\arm64-v8a\libhev-socks5-tunnel.so">
+			<Abi>arm64-v8a</Abi>
+		</AndroidNativeLibrary>
+		<ProguardConfiguration Include="Plats\Android\proguard.cfg" />
 	</ItemGroup>
 
 	<ItemGroup>

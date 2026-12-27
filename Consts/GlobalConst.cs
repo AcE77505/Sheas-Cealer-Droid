@@ -32,7 +32,7 @@ internal abstract class GlobalConst : GlobalMultilangConst
     };
     internal static ObservableCollection<string> DefaultBrowserNameCollection => ["Chrome", "Edge", "Brave", "Vivaldi", "Kiwi", "Bromite", "Twinkstar", "Lemur", _BrowserNameCollectionCustomTitle];
     internal static string CommandLinePath => "/data/local/tmp/chrome-command-line";
-    internal static string DefaultUpstreamUrl => "https://gitlab.com/SpaceTimee/Cealing-Host/raw/main/Cealing-Host.json";
+    internal static string DefaultUpstreamUrl => "https://cdn.jsdelivr.net/gh/AcE77505/Cealing-Host@main/Cealing-Host.json";
     internal static string FlagUrl => "chrome://flags/#enable-command-line-on-non-rooted-devices";
     internal static string AdbCommand => @$"adb shell ""touch {CommandLinePath} && chmod 666 {CommandLinePath}""";
     internal static string[] SkipWarningArray => [_SkipWarning1ToastMsg, _SkipWarning2ToastMsg, _SkipWarning3ToastMsg, _SkipWarning4ToastMsg];

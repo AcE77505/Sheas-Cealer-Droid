@@ -392,5 +392,59 @@ namespace Sheas_Cealer_Droid.Consts {
                 return ResourceManager.GetString("UpstreamUrlSettingsItemTitle", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Export VPN CA 的本地化字符串。
+        /// </summary>
+        internal static string VpnCaSettingsItemTitle {
+            get {
+                return ResourceManager.GetString("VpnCaSettingsItemTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Export the generated CA as a .0 file for manual installation (root not required). The browser path already ignores certificate errors; the CA only affects other apps that visit matched domains. 的本地化字符串。
+        /// </summary>
+        internal static string VpnCaSettingsItemContent {
+            get {
+                return ResourceManager.GetString("VpnCaSettingsItemContent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Tap to export the CA file 的本地化字符串。
+        /// </summary>
+        internal static string VpnCaExportButtonTooltip {
+            get {
+                return ResourceManager.GetString("VpnCaExportButtonTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 CA exported as {0}. Install it manually if needed 的本地化字符串。
+        /// </summary>
+        internal static string _VpnCaExportedToastMsg {
+            get {
+                return ResourceManager.GetString("_VpnCaExportedToastMsg", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 CA export canceled 的本地化字符串。
+        /// </summary>
+        internal static string _VpnCaExportCanceledToastMsg {
+            get {
+                return ResourceManager.GetString("_VpnCaExportCanceledToastMsg", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 CA export failed: {0} 的本地化字符串。
+        /// </summary>
+        internal static string _VpnCaExportFailedToastMsg {
+            get {
+                return ResourceManager.GetString("_VpnCaExportFailedToastMsg", resourceCulture);
+            }
+        }
     }
 }

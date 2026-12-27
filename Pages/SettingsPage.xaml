@@ -167,6 +167,21 @@
                             </ImageButton>
                         </models:SettingsItem.View>
                     </models:SettingsItem>
+                    <models:SettingsItem Title="{x:Static consts:SettingsMultilangConst.VpnCaSettingsItemTitle}"
+                                         Content="{x:Static consts:SettingsMultilangConst.VpnCaSettingsItemContent}">
+                        <models:SettingsItem.View>
+                            <ImageButton Source="goto_icon.png"
+                                         ToolTipProperties.Text="{x:Static consts:SettingsMultilangConst.VpnCaExportButtonTooltip}"
+                                         SemanticProperties.Description="{x:Static consts:SettingsMultilangConst.VpnCaSettingsItemTitle}"
+                                         Style="{x:StaticResource SmallImageButton}"
+                                         HorizontalOptions="End" WidthRequest="28" HeightRequest="28" CornerRadius="8"
+                                         Command="{x:Static pages:SettingsPage.VpnCaImageButton_ClickedCommand}">
+                                <ImageButton.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}" />
+                                </ImageButton.Behaviors>
+                            </ImageButton>
+                        </models:SettingsItem.View>
+                    </models:SettingsItem>
                 </x:Array>
             </CollectionView.ItemsSource>
             <CollectionView.ItemTemplate>

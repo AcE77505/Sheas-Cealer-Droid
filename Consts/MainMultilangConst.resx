@@ -228,4 +228,43 @@ Example: [["*example.com"],"","23.215.0.136"]
   <data name="_UpdateStatusMessage" xml:space="preserve">
     <value>Host update available. Tap to update</value>
   </data>
+  <data name="VpnImageButtonDescription" xml:space="preserve">
+    <value>VPN</value>
+  </data>
+  <data name="VpnImageButtonStoppedTooltip" xml:space="preserve">
+    <value>Tap to start VPN</value>
+  </data>
+  <data name="VpnImageButtonRunningTooltip" xml:space="preserve">
+    <value>Tap to stop VPN</value>
+  </data>
+  <data name="VpnImageButtonStartingTooltip" xml:space="preserve">
+    <value>VPN is starting</value>
+  </data>
+  <data name="VpnImageButtonNoPermissionTooltip" xml:space="preserve">
+    <value>Tap to authorize VPN</value>
+  </data>
+  <data name="VpnImageButtonUnavailableTooltip" xml:space="preserve">
+    <value>VPN is unavailable on this device</value>
+  </data>
+  <data name="VpnImageButtonErrorTooltip" xml:space="preserve">
+    <value>VPN failed to start. Tap to retry</value>
+  </data>
+  <data name="VpnNotificationChannelName" xml:space="preserve">
+    <value>Cealer VPN</value>
+  </data>
+  <data name="VpnNotificationTitle" xml:space="preserve">
+    <value>Cealer VPN is running</value>
+  </data>
+  <data name="VpnNotificationContent" xml:space="preserve">
+    <value>Tap to open Cealer</value>
+  </data>
+  <data name="_VpnPermissionDeniedToastMsg" xml:space="preserve">
+    <value>VPN authorization denied</value>
+  </data>
+  <data name="_VpnAbiUnsupportedToastMsg" xml:space="preserve">
+    <value>VPN is not supported on this device ABI</value>
+  </data>
+  <data name="_VpnStartFailedToastMsg" xml:space="preserve">
+    <value>VPN failed to start: {0}</value>
+  </data>
 </root>

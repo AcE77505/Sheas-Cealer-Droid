@@ -1,5 +1,16 @@
 ﻿<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="spacetime.sheas.cealer" android:versionCode="3" android:versionName="1.0.2">
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.VIBRATE" />
-	<application android:allowBackup="true" android:icon="@mipmap/app_bkgd" android:supportsRtl="true" android:label="Cealer" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+	<application android:allowBackup="true" android:icon="@mipmap/app_bkgd" android:supportsRtl="true" android:label="Cealer">
+		<service android:name=".CealVpnService"
+		         android:exported="false"
+		         android:foregroundServiceType="specialUse"
+		         android:permission="android.permission.BIND_VPN_SERVICE">
+			<property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+			          android:value="vpn" />
+		</service>
+	</application>
 </manifest>

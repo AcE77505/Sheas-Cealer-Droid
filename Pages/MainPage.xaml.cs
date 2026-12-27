@@ -7,6 +7,7 @@ using Microsoft.Maui.Controls;
 using Microsoft.Maui.Devices;
 using Ona_Core;
 using Sheas_Cealer_Droid.Anims;
+using Sheas_Cealer_Droid.CealVpn;
 using Sheas_Cealer_Droid.Consts;
 using Sheas_Cealer_Droid.Models;
 using Sheas_Cealer_Droid.Preses;
@@ -78,6 +79,13 @@ public partial class MainPage : ContentPage
         });
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        MainPres.VpnState = CealVpnController.RefreshState();
+    }
+
     private async void LaunchImageButton_Click(object sender, EventArgs e)
     {
         HapticFeedback.Default.Perform(HapticFeedbackType.Click);
@@ -96,6 +104,13 @@ public partial class MainPage : ContentPage
         else
             KaomojiOriginalMessage = newStatusMessage;
     }
+    private async void VpnImageButton_Click(object sender, EventArgs e)
+    {
+        HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+
+        await CealVpnController.ToggleAsync();
+    }
+
     private async void AddImageButton_Clicked(object sender, EventArgs e)
     {
         if (MainPres.IsHostCollectionAtBottom)
@@ -381,13 +396,11 @@ public partial class MainPage : ContentPage
 
     private async void CealHostWatcher_Changed(object sender, FileSystemEventArgs e)
     {
-        string cealHostName = MainConst.CealHostPrefixRegex().Replace(Path.GetFileNameWithoutExtension(e.Name!), string.Empty);
+        string cealHostName = CealHostRuleService.GetRuleFileNameKey(e.Name!);
 
         try
         {
             await IsCealHostChangingSemaphore.WaitAsync();
-
-            CealHostRulesDict[cealHostName] = [];
 
             if (!File.Exists(e.FullPath))
             {
@@ -396,79 +409,18 @@ public partial class MainPage : ContentPage
                 return;
             }
 
-            string cealHost = await File.ReadAllTextAsync(e.FullPath);
-
-            if (cealHost.Length == 0)
-                return;
-
-            JsonDocumentOptions cealHostOptions = new() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip };
-            JsonElement cealHostArray = JsonDocument.Parse(cealHost, cealHostOptions).RootElement;
-
-            foreach (JsonElement cealHostRule in cealHostArray.EnumerateArray())
-            {
-                if (!CealHostRuleValidator.IsValid(cealHostRule))
-                {
-                    CealHostRulesDict[cealHostName]!.Add(null);
-
-                    continue;
-                }
-
-                string cealHostDomains = cealHostRule[0].ToString();
-                string? cealHostSni = cealHostRule[1].GetString()?.Trim();
-                string cealHostIp = string.IsNullOrWhiteSpace(cealHostRule[2].GetString()) ? "127.0.0.1" : cealHostRule[2].GetString()!.Trim();
-
-                CealHostRulesDict[cealHostName]!.Add(new(cealHostDomains, cealHostSni, cealHostIp));
-            }
+            CealHostRulesDict[cealHostName] = CealHostRuleService.ParseRuleFile(e.FullPath);
         }
         catch { CealHostRulesDict[cealHostName] = null; }
         finally
         {
-            List<CealHostRule?> cealHostRulesList = [];
-            string hostRules = string.Empty;
-            string hostResolverRules = string.Empty;
-            int emptySniIndex = 0;
-
-            foreach (KeyValuePair<string, List<CealHostRule?>?> cealHostRulesPair in CealHostRulesDict)
-                foreach (CealHostRule? cealHostRule in cealHostRulesPair.Value ?? [])
-                {
-                    if (cealHostRule == null)
-                    {
-                        cealHostRulesList.Add(null);
-
-                        continue;
-                    }
-
-                    string[] cealHostDomainArray = JsonSerializer.Deserialize<string[]>(cealHostRule.Domains)!;
-                    string cealHostDomains = string.Empty;
-                    string cealHostSniWithoutEmpty = string.IsNullOrEmpty(cealHostRule.Sni) ? $"{cealHostRulesPair.Key}{emptySniIndex++}" : cealHostRule.Sni;
-                    bool isCealHostDomainArrayContainsValidDomain = false;
-
-                    foreach (string cealHostDomain in cealHostDomainArray)
-                    {
-                        cealHostDomains += cealHostDomain + ',';
-
-                        if (cealHostDomain.StartsWith('$') || cealHostDomain.StartsWith('^'))
-                            continue;
-
-                        isCealHostDomainArrayContainsValidDomain = true;
-
-                        string[] cealHostDomainPair = cealHostDomain.Split('^', 2, StringSplitOptions.TrimEntries);
-
-                        hostRules += $"MAP {cealHostDomainPair[0].TrimStart('#')} {cealHostSniWithoutEmpty}," +
-                            (!string.IsNullOrEmpty(cealHostDomainPair.ElementAtOrDefault(1)) ? $"EXCLUDE {cealHostDomainPair[1]}," : string.Empty);
-                    }
-
-                    cealHostRulesList.Add(new(cealHostRulesPair.Key, cealHostDomains.TrimEnd(','), string.IsNullOrEmpty(cealHostRule.Sni) ? "--" : cealHostRule.Sni, cealHostRule.Ip));
-
-                    if (isCealHostDomainArrayContainsValidDomain)
-                        hostResolverRules += $"MAP {cealHostSniWithoutEmpty} {cealHostRule.Ip},";
-                }
+            string cealArgs = CealHostRuleService.BuildCealArgs(CealHostRulesDict, out List<CealHostRule?> cealHostRulesList);
 
             IsCealHostChangingSemaphore.Release();
 
             MainPres.CealHostRulesCollection = new(cealHostRulesList);
 
-            App.CealArgs = @$"--host-rules=""{hostRules.TrimEnd(',')}"" --host-resolver-rules=""{hostResolverRules.TrimEnd(',')}"" --test-type --ignore-certificate-errors";
+            App.CealArgs = cealArgs;
 
             if (!string.IsNullOrWhiteSpace(await File.ReadAllTextAsync(GlobalConst.CommandLinePath)))
             {
