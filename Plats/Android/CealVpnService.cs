@@ -10,6 +10,8 @@ using System;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 namespace Sheas_Cealer_Droid.Plats.Android;
 
@@ -22,14 +24,27 @@ public class CealVpnService : global::Android.Net.VpnService
     private const string NotificationChannelId = "ceal_vpn";
     private const int NotificationId = 2;
 
+    private static readonly object TunnelSyncRoot = new();
+
+    private static Task pendingTeardown = Task.CompletedTask;
+
+    internal static CealVpnService? Instance { get; private set; }
+
     internal static bool IsRunning { get; private set; }
 
-    private ParcelFileDescriptor? tunFileDescriptor;
+    internal static bool IsStarting { get; private set; }
+
     private CealVpnSocks5Server? socks5Server;
+    private int tunFileDescriptor = -1;
+
+    [DllImport("libc", EntryPoint = "close", SetLastError = false)]
+    private static extern int NativeClose(int fileDescriptor);
 
     public override void OnCreate()
     {
         base.OnCreate();
+
+        Instance = this;
 
         if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
         {
@@ -42,19 +57,33 @@ public class CealVpnService : global::Android.Net.VpnService
 
     public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
     {
-        if (intent?.Action == ActionStop)
+        string? action = intent?.Action;
+
+        if (action == ActionStop)
         {
-            StopVpn();
-            StopForeground(StopForegroundFlags.Remove);
-            StopSelf();
+            CealVpnLog.Write("Service OnStartCommand: " + ActionStop);
+            RequestStop();
 
             return StartCommandResult.NotSticky;
         }
 
-        if (IsRunning)
+        if (intent == null)
+        {
+            // Sticky restart without an intent: the process was recreated by the system, never silently rebuild the tunnel.
+            CealVpnLog.Write("Service restarted without an intent, stopping");
+
+            if (IsRunning)
+                KillService();
+
+            return StartCommandResult.NotSticky;
+        }
+
+        CealVpnLog.Write("Service OnStartCommand: " + action);
+
+        if (IsRunning || IsStarting)
             return StartCommandResult.Sticky;
 
-        CealVpnLog.Write("Service OnStartCommand: " + intent?.Action);
+        IsStarting = true;
 
         try
         {
@@ -62,33 +91,73 @@ public class CealVpnService : global::Android.Net.VpnService
 
             if (!EstablishTunnel())
             {
+                IsStarting = false;
                 CealVpnLog.Write("EstablishTunnel returned false");
-                StopVpn();
-                StopForeground(StopForegroundFlags.Remove);
-                StopSelf();
-
+                TearDownTunnel();
+                KillService();
                 CealVpnController.ReportError("tunnel setup failed");
 
                 return StartCommandResult.NotSticky;
             }
 
+            IsStarting = false;
             IsRunning = true;
             CealVpnLog.Write("Tunnel started");
             MainPres.SetVpnState(CealVpnUiState.Running);
         }
         catch (Exception exception)
         {
+            IsStarting = false;
             CealVpnLog.Write("OnStartCommand exception: " + exception);
-            StopVpn();
-            StopForeground(StopForegroundFlags.Remove);
-            StopSelf();
-
+            TearDownTunnel();
+            KillService();
             CealVpnController.ReportError(exception.Message);
 
             return StartCommandResult.NotSticky;
         }
 
         return StartCommandResult.Sticky;
+    }
+
+    internal static Task WaitForTeardownAsync() => pendingTeardown;
+
+    internal void RequestStop()
+    {
+        CealVpnLog.Write("Service stop requested");
+
+        // Flip the running flags first, so a following tap is treated as "start" and the caller can wait for the teardown.
+        IsStarting = false;
+        IsRunning = false;
+
+        lock (TunnelSyncRoot)
+        {
+            Task previous = pendingTeardown;
+
+            pendingTeardown = Task.Run(async () =>
+            {
+                try { await previous.ConfigureAwait(false); }
+                catch { }
+
+                TearDownTunnel();
+
+                try { StopForeground(StopForegroundFlags.Remove); }
+                catch { }
+
+                try { StopSelf(); }
+                catch { }
+
+                CealVpnController.NotifyState(CealVpnUiState.Stopped);
+            });
+        }
+    }
+
+    private void KillService()
+    {
+        try { StopForeground(StopForegroundFlags.Remove); }
+        catch { }
+
+        try { StopSelf(); }
+        catch { }
     }
 
     private bool EstablishTunnel()
@@ -152,57 +221,80 @@ public class CealVpnService : global::Android.Net.VpnService
 
         CealVpnLog.Write($"EstablishTunnel: tun fd ready, socks5 port {socks5Port}");
 
-        if (!CealVpnTProxyBridge.StartService(configPath, fileDescriptor.DetachFd()))
+        // The fd must be handed to the native tunnel as a raw int, but hev-socks5-tunnel never closes an externally
+        // supplied tun fd (tunnel_fini() keeps it when tun_fd_local is 0), so we keep the int ourselves and close it
+        // on stop. Detaching hands the ownership to us and makes ParcelFileDescriptor.Close() a no-op, which is why
+        // the previous code could never bring the VPN interface down.
+        int nativeFileDescriptor = fileDescriptor.DetachFd();
+
+        if (!CealVpnTProxyBridge.StartService(configPath, nativeFileDescriptor))
         {
             CealVpnLog.Write("EstablishTunnel: TProxyStartService failed");
             server.Stop();
-
-            try { fileDescriptor.Close(); }
-            catch { }
+            CloseTunFileDescriptor(nativeFileDescriptor);
 
             return false;
         }
 
         socks5Server = server;
-        tunFileDescriptor = fileDescriptor;
+        tunFileDescriptor = nativeFileDescriptor;
 
         return true;
     }
 
-    private void StopVpn()
+    private void TearDownTunnel()
     {
-        if (IsRunning || CealVpnTProxyBridge.IsLoaded)
+        lock (TunnelSyncRoot)
         {
-            try { CealVpnTProxyBridge.StopService(); }
-            catch { }
+            if (CealVpnTProxyBridge.IsLoaded)
+            {
+                try { CealVpnLog.Write("TearDown: TProxyStopService -> " + CealVpnTProxyBridge.StopService()); }
+                catch (Exception exception) { CealVpnLog.Write("TearDown: TProxyStopService threw " + exception.Message); }
+            }
+
+            try { socks5Server?.Stop(); }
+            catch (Exception exception) { CealVpnLog.Write("TearDown: socks5 stop threw " + exception.Message); }
+
+            socks5Server = null;
+
+            int fileDescriptor = tunFileDescriptor;
+            tunFileDescriptor = -1;
+
+            CloseTunFileDescriptor(fileDescriptor);
+
+            IsStarting = false;
+            IsRunning = false;
         }
 
-        try { socks5Server?.Stop(); }
-        catch { }
+        if (CealVpnTProxyBridge.IsLoaded && CealVpnTProxyBridge.IsRunning())
+            CealVpnLog.Write("TearDown: the native tunnel still reports running");
+    }
 
-        socks5Server = null;
+    private static void CloseTunFileDescriptor(int fileDescriptor)
+    {
+        if (fileDescriptor < 0)
+            return;
 
-        try { tunFileDescriptor?.Close(); }
-        catch { }
-
-        tunFileDescriptor = null;
-        IsRunning = false;
+        try { CealVpnLog.Write($"TearDown: closing tun fd {fileDescriptor} -> {NativeClose(fileDescriptor)}"); }
+        catch (Exception exception) { CealVpnLog.Write("TearDown: close tun fd threw " + exception.Message); }
     }
 
     public override void OnRevoke()
     {
-        StopVpn();
-        StopForeground(StopForegroundFlags.Remove);
-        StopSelf();
-
-        MainPres.SetVpnState(CealVpnUiState.Stopped);
+        CealVpnLog.Write("Service revoked by the system");
+        TearDownTunnel();
+        KillService();
+        CealVpnController.NotifyState(CealVpnUiState.Stopped);
 
         base.OnRevoke();
     }
 
     public override void OnDestroy()
     {
-        StopVpn();
+        if (ReferenceEquals(Instance, this))
+            Instance = null;
+
+        TearDownTunnel();
 
         base.OnDestroy();
     }

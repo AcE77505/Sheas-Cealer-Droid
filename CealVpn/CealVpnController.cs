@@ -8,6 +8,7 @@ using Sheas_Cealer_Droid.Plats.Android;
 using Sheas_Cealer_Droid.Preses;
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Sheas_Cealer_Droid.CealVpn;
@@ -16,6 +17,8 @@ internal static class CealVpnController
 {
     internal const int PrepareRequestCode = 0x564E;
 
+    private static int toggleBusy;
+
     internal static bool IsSupportedAbi =>
         (Android.OS.Build.SupportedAbis ?? []).Any(abi => string.Equals(abi, "arm64-v8a", StringComparison.OrdinalIgnoreCase));
 
@@ -23,6 +26,9 @@ internal static class CealVpnController
     {
         if (CealVpnService.IsRunning)
             return CealVpnUiState.Running;
+
+        if (CealVpnService.IsStarting)
+            return CealVpnUiState.Starting;
 
         if (!IsSupportedAbi)
             return CealVpnUiState.Unavailable;
@@ -37,6 +43,8 @@ internal static class CealVpnController
         }
     }
 
+    internal static void NotifyState(CealVpnUiState state) => MainThread.BeginInvokeOnMainThread(() => MainPres.SetVpnState(state));
+
     internal static void ReportError(string detail)
     {
         CealVpnLog.Write("ERROR: " + detail);
@@ -49,8 +57,22 @@ internal static class CealVpnController
 
     internal static async Task ToggleAsync()
     {
+        if (Interlocked.Exchange(ref toggleBusy, 1) == 1)
+        {
+            CealVpnLog.Write("Toggle: ignored, the previous toggle is still running");
+
+            return;
+        }
+
         try
         {
+            if (CealVpnService.IsStarting)
+            {
+                CealVpnLog.Write("Toggle: ignored, the tunnel is still starting");
+
+                return;
+            }
+
             if (CealVpnService.IsRunning)
             {
                 CealVpnLog.Write("Toggle: stopping VPN");
@@ -106,11 +128,19 @@ internal static class CealVpnController
                 return;
             }
 
+            // A previous stop tears the tunnel down on a background thread; starting before it finished would race on the tun fd.
+            try { await CealVpnService.WaitForTeardownAsync(); }
+            catch { }
+
             StartVpnService();
         }
         catch (Exception exception)
         {
             ReportError("Toggle: " + exception.Message);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref toggleBusy, 0);
         }
     }
 
@@ -120,6 +150,9 @@ internal static class CealVpnController
 
         if (resultCode == Result.Ok)
         {
+            try { await CealVpnService.WaitForTeardownAsync(); }
+            catch { }
+
             StartVpnService();
 
             return;
@@ -158,12 +191,35 @@ internal static class CealVpnController
     {
         try
         {
-            Context context = Android.App.Application.Context;
-            Intent intent = new(context, typeof(CealVpnService));
-            intent.SetAction(CealVpnService.ActionStop);
-            context.StartService(intent);
+            CealVpnService? instance = CealVpnService.Instance;
+
+            if (instance != null)
+            {
+                CealVpnLog.Write("Stop requested on the live service instance");
+                instance.RequestStop();
+            }
+            else
+            {
+                Context context = Android.App.Application.Context;
+                Intent intent = new(context, typeof(CealVpnService));
+                intent.SetAction(CealVpnService.ActionStop);
+
+                if (OperatingSystem.IsAndroidVersionAtLeast(26))
+                    context.StartForegroundService(intent);
+                else
+                    context.StartService(intent);
+
+                CealVpnLog.Write("Stop intent sent (no live service instance)");
+            }
         }
-        catch { }
+        catch (Exception exception)
+        {
+            CealVpnLog.Write("Stop failed: " + exception);
+
+            ReportError("StopService: " + exception.Message);
+
+            return;
+        }
 
         MainPres.SetVpnState(CealVpnUiState.Stopped);
     }
